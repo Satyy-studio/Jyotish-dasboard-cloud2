@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JYOTISH360PRO — AI Video Production System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --gold: #FFB800;
+    --gold2: #FF8C00;
+    --cyan: #00FFEE;
+    --purple: #7B2FFF;
+    --red: #FF2D55;
+    --bg: #020409;
+    --bg2: #050A14;
+    --panel: rgba(0,255,238,0.04);
+    --border: rgba(0,255,238,0.15);
+    --text: #C8E6F0;
+    --dim: rgba(200,230,240,0.45);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated starfield bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(123,47,255,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 90% 80%, rgba(0,255,238,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 20% at 10% 60%, rgba(255,184,0,0.06) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,238,0.012) 2px, rgba(0,255,238,0.012) 4px);
+    pointer-events: none; z-index: 1;
+  }
+
+  .wrap { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .logo-block { display: flex; align-items: center; gap: 16px; }
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: conic-gradient(from 0deg, var(--gold), var(--purple), var(--cyan), var(--gold));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px;
+    color: #000;
+    animation: spin-glow 8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin-glow {
+    0% { box-shadow: 0 0 20px var(--gold); filter: hue-rotate(0deg); }
+    50% { box-shadow: 0 0 40px var(--cyan); }
+    100% { box-shadow: 0 0 20px var(--gold); filter: hue-rotate(360deg); }
+  }
+  .logo-text { line-height: 1; }
+  .logo-title {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 22px;
+    background: linear-gradient(90deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 3px;
+  }
+  .logo-sub { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--dim); letter-spacing: 4px; margin-top: 4px; }
+  .header-status { display: flex; gap: 20px; align-items: center; }
+  .status-pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid; font-family: 'Share Tech Mono'; font-size: 11px; letter-spacing: 1px;
+  }
+  .status-pill.live { border-color: var(--red); color: var(--red); }
+  .status-pill.live .dot { width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s ease-in-out infinite; }
+  .status-pill.active { border-color: var(--cyan); color: var(--cyan); }
+  .status-pill.active .dot { width:7px;height:7px;border-radius:50%;background:var(--cyan); }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px;
+    letter-spacing: 5px; color: var(--cyan); opacity: .7;
+    margin-bottom: 18px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+
+  /* ── PANEL BASE ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .panel:hover { border-color: rgba(0,255,238,.35); box-shadow: 0 0 30px rgba(0,255,238,.06); }
+  .panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: .4;
+  }
+  .panel.gold::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .panel.purple::before { background: linear-gradient(90deg, transparent, var(--purple), transparent); }
+  .panel.red::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; color: var(--dim); margin-bottom: 14px; text-transform: uppercase;
+  }
+  .panel-title span { color: var(--cyan); }
+  .panel.gold .panel-title span { color: var(--gold); }
+  .panel.purple .panel-title span { color: var(--purple); }
+
+  /* ── STAT CARDS ── */
+  .stat-value {
+    font-family: 'Orbitron', sans-serif; font-weight: 900;
+    font-size: 36px; line-height: 1;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-value.gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-label { font-size: 12px; color: var(--dim); margin-top: 6px; letter-spacing: 1px; }
+  .stat-change { font-family: 'Share Tech Mono'; font-size: 11px; color: #00FF88; margin-top: 4px; }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; flex-direction: column; gap: 10px; }
+  .pipe-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 8px;
+    background: rgba(255,255,255,.025);
+    border-left: 3px solid;
+    cursor: pointer; transition: background .2s;
+    position: relative;
+  }
+  .pipe-item:hover { background: rgba(255,255,255,.05); }
+  .pipe-item.done { border-color: #00FF88; }
+  .pipe-item.active { border-color: var(--gold); }
+  .pipe-item.wait { border-color: var(--dim); }
+  .pipe-item.ai { border-color: var(--purple); }
+  .pipe-num {
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+    width: 24px; height: 24px; border-radius: 50%; display: flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+  }
+  .pipe-item.done .pipe-num { background: rgba(0,255,136,.15); color: #00FF88; }
+  .pipe-item.active .pipe-num { background: rgba(255,184,0,.15); color: var(--gold); animation: pulse 2s ease-in-out infinite; }
+  .pipe-item.ai .pipe-num { background: rgba(123,47,255,.2); color: var(--purple); }
+  .pipe-item.wait .pipe-num { background: rgba(255,255,255,.06); color: var(--dim); }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,184,0,.4)}50%{box-shadow:0 0 0 6px rgba(255,184,0,0)} }
+  .pipe-info { flex: 1; }
+  .pipe-name { font-weight: 600; font-size: 14px; }
+  .pipe-desc { font-size: 11px; color: var(--dim); margin-top: 2px; font-family: 'Share Tech Mono'; }
+  .pipe-time { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--dim); white-space: nowrap; }
+  .pipe-item.active .pipe-time { color: var(--gold); }
+
+  /* ── TOOL CARDS ── */
+  .tool-card {
+    padding: 16px; border-radius: 10px;
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.07);
+    cursor: pointer; transition: all .25s;
+    text-align: center;
+  }
+  .tool-card:hover { background: rgba(0,255,238,.06); border-color: var(--cyan); transform: translateY(-2px); }
+  .tool-icon { font-size: 28px; margin-bottom: 8px; }
+  .tool-name { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--cyan); margin-bottom: 4px; }
+  .tool-role { font-size: 11px; color: var(--dim); }
+  .tool-badge {
+    display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 10px;
+    font-family: 'Share Tech Mono'; font-size: 9px; letter-spacing: 1px;
+  }
+  .tool-badge.free { background: rgba(0,255,136,.12); color: #00FF88; border: 1px solid rgba(0,255,136,.3); }
+  .tool-badge.paid { background: rgba(255,184,0,.1); color: var(--gold); border: 1px solid rgba(255,184,0,.3); }
+  .tool-badge.key { background: rgba(123,47,255,.15); color: #BB88FF; border: 1px solid rgba(123,47,255,.4); }
+
+  /* ── CONTENT TYPES ── */
+  .content-type {
+    padding: 18px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    position: relative; overflow: hidden;
+  }
+  .content-type::after {
+    content: attr(data-emoji);
+    position: absolute; right: 14px; bottom: 10px;
+    font-size: 40px; opacity: .12;
+  }
+  .ct-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+    font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  }
+  .ct-badge.main { background: rgba(255,184,0,.12); color: var(--gold); border: 1px solid rgba(255,184,0,.3); }
+  .ct-badge.short { background: rgba(255,45,85,.1); color: var(--red); border: 1px solid rgba(255,45,85,.3); }
+  .ct-title { font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .ct-spec { font-size: 12px; color: var(--dim); line-height: 1.7; }
+  .ct-spec strong { color: var(--text); font-weight: 600; }
+
+  /* ── TOPIC IDEAS ── */
+  .topic-list { display: flex; flex-direction: column; gap: 8px; }
+  .topic-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid transparent;
+    cursor: pointer; transition: all .2s;
+  }
+  .topic-item:hover { background: rgba(123,47,255,.1); border-color: rgba(123,47,255,.3); }
+  .topic-tag {
+    font-family: 'Orbitron', sans-serif; font-size: 8px; font-weight: 700;
+    padding: 3px 7px; border-radius: 4px; white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+  }
+  .topic-tag.unique { background: rgba(0,255,238,.1); color: var(--cyan); border: 1px solid rgba(0,255,238,.25); }
+  .topic-tag.viral { background: rgba(255,45,85,.1); color: var(--red); border: 1px solid rgba(255,45,85,.25); }
+  .topic-tag.deep { background: rgba(123,47,255,.15); color: #BB88FF; border: 1px solid rgba(123,47,255,.3); }
+  .topic-text { font-size: 13px; line-height: 1.5; }
+  .topic-sub { font-size: 11px; color: var(--dim); margin-top: 2px; font-family: 'Share Tech Mono'; }
+
+  /* ── DAILY SCHEDULE ── */
+  .schedule { display: flex; flex-direction: column; gap: 6px; }
+  .sched-row {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 8px;
+    background: rgba(255,255,255,.02);
+  }
+  .sched-row.highlight { background: rgba(255,184,0,.06); }
+  .sched-time { font-family: 'Share Tech Mono'; font-size: 12px; color: var(--gold); }
+  .sched-task { font-size: 13px; font-weight: 500; }
+  .sched-task span { font-size: 11px; color: var(--dim); display: block; font-family: 'Share Tech Mono'; }
+  .sched-dur {
+    font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(0,255,238,.08); color: var(--cyan); white-space: nowrap;
+  }
+
+  /* ── PROMPT TEMPLATE ── */
+  .prompt-box {
+    background: rgba(0,0,0,.4); border: 1px solid rgba(0,255,238,.2);
+    border-radius: 8px; padding: 16px;
+    font-family: 'Share Tech Mono'; font-size: 12px; line-height: 1.8;
+    color: var(--text); position: relative;
+  }
+  .prompt-box .hl-gold { color: var(--gold); }
+  .prompt-box .hl-cyan { color: var(--cyan); }
+  .prompt-box .hl-purple { color: #BB88FF; }
+  .prompt-box .hl-green { color: #00FF88; }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(0,255,238,.1); border: 1px solid var(--cyan);
+    color: var(--cyan); border-radius: 6px; padding: 4px 10px;
+    font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 1px;
+    cursor: pointer; transition: all .2s;
+  }
+  .copy-btn:hover { background: rgba(0,255,238,.2); }
+
+  /* ── METRICS BAR ── */
+  .metric-bar-wrap { margin-top: 10px; }
+  .metric-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-bottom: 5px; }
+  .metric-bar-track { height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; }
+  .metric-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* ── WORKFLOW ARROWS ── */
+  .flow-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 28px; overflow-x: auto; padding: 4px 0; }
+  .flow-node {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 16px 14px; border-radius: 10px; flex-shrink: 0;
+    background: var(--panel); border: 1px solid var(--border);
+    min-width: 110px; text-align: center; cursor: pointer; transition: all .2s;
+  }
+  .flow-node:hover { border-color: var(--cyan); box-shadow: 0 0 20px rgba(0,255,238,.08); }
+  .flow-icon { font-size: 24px; }
+  .flow-label { font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1px; color: var(--cyan); }
+  .flow-sub { font-size: 10px; color: var(--dim); }
+  .flow-arrow {
+    color: var(--border); font-size: 18px; padding: 0 4px; flex-shrink: 0;
+    font-family: 'Share Tech Mono';
+  }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab {
+    padding: 10px 18px; border-radius: 8px 8px 0 0;
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    cursor: pointer; transition: all .2s; color: var(--dim); border: 1px solid transparent; border-bottom: none;
+    position: relative; bottom: -1px;
+  }
+  .tab.active { background: rgba(0,255,238,.07); border-color: var(--border); color: var(--cyan); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── CHECKLIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-radius: 8px;
+    background: rgba(255,255,255,.02);
+    font-size: 13px;
+  }
+  .check-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .check-text strong { font-weight: 600; color: var(--text); }
+  .check-text span { font-size: 11px; color: var(--dim); display: block; margin-top: 2px; }
+
+  /* ── GLOW NUMBERS ── */
+  .glow-num {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 48px;
+    color: var(--cyan); text-shadow: 0 0 30px rgba(0,255,238,.6);
+    line-height: 1;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2,1fr); }
+    .flow-wrap { flex-wrap: nowrap; }
+    header { flex-direction: column; gap: 16px; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Animated border */
+  @keyframes border-anim {
+    0%,100% { opacity: .15 } 50% { opacity: .5 }
+  }
+  .panel-glow { animation: border-anim 3s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-block">
+      <div class="logo-icon">J3</div>
+      <div class="logo-text">
+        <div class="logo-title">JYOTISH360PRO</div>
+        <div class="logo-sub">AI VIDEO PRODUCTION COMMAND CENTER</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-pill live"><div class="dot"></div> AI PIPELINE ACTIVE</div>
+      <div class="status-pill active"><div class="dot"></div> DAILY TARGET: 3 VIDEOS</div>
+    </div>
+  </header>
+
+  <!-- DAILY OUTPUT STATS -->
+  <div class="sec-title">⚡ DAILY PRODUCTION TARGETS</div>
+  <div class="grid-4" style="margin-bottom:32px">
+    <div class="panel gold">
+      <div class="panel-title"><span>MAIN</span> VIDEO</div>
+      <div class="stat-value gold">1</div>
+      <div class="stat-label">10+ MIN LONG-FORM DAILY</div>
+      <div class="stat-change">▲ Full Research + Sci-Fi Edit</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span>SHORTS</span> DAILY</div>
+      <div class="stat-value">2</div>
+      <div class="stat-label">30–60 SEC REELS</div>
+      <div class="stat-change">▲ Repurposed from main video</div>
+    </div>
+    <div class="panel purple">
+      <div class="panel-title"><span>AI</span> RESEARCH TIME</div>
+      <div class="stat-value" style="background:linear-gradient(135deg,#BB88FF,#7B2FFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent">~30</div>
+      <div class="stat-label">MINUTES WITH AI HELP</div>
+      <div class="stat-change">▲ vs 8hr manual research</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span>TOTAL</span> PRODUCTION</div>
+      <div class="stat-value">2hr</div>
+      <div class="stat-label">END-TO-END DAILY WORKFLOW</div>
+      <div class="stat-change">▲ With AI automation</div>
+    </div>
+  </div>
+
+  <!-- AI WORKFLOW -->
+  <div class="sec-title">🚀 THE FASTEST AI PRODUCTION PIPELINE</div>
+  <div class="flow-wrap">
+    <div class="flow-node">
+      <div class="flow-icon">🧠</div>
+      <div class="flow-label">RESEARCH</div>
+      <div class="flow-sub">Claude AI</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">📜</div>
+      <div class="flow-label">SCRIPT</div>
+      <div class="flow-sub">Claude AI</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">🎙️</div>
+      <div class="flow-label">VOICEOVER</div>
+      <div class="flow-sub">ElevenLabs</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">🎬</div>
+      <div class="flow-label">VIDEO GEN</div>
+      <div class="flow-sub">Kling / Sora</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">✂️</div>
+      <div class="flow-label">EDIT</div>
+      <div class="flow-sub">CapCut AI</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">🔢</div>
+      <div class="flow-label">CHARTS</div>
+      <div class="flow-sub">Motion VFX</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">🖼️</div>
+      <div class="flow-label">THUMBNAIL</div>
+      <div class="flow-sub">Midjourney</div>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <div class="flow-icon">📤</div>
+      <div class="flow-label">UPLOAD</div>
+      <div class="flow-sub">Auto-schedule</div>
+    </div>
+  </div>
+
+  <!-- TABS FOR SECTIONS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('pipeline')">DAILY PIPELINE</div>
+    <div class="tab" onclick="showTab('tools')">AI TOOLS</div>
+    <div class="tab" onclick="showTab('topics')">🔥 UNIQUE TOPICS</div>
+    <div class="tab" onclick="showTab('prompts')">AI PROMPTS</div>
+    <div class="tab" onclick="showTab('schedule')">SCHEDULE</div>
+  </div>
+
+  <!-- TAB: PIPELINE -->
+  <div id="tab-pipeline" class="tab-content active">
+    <div class="grid-2">
+      <div class="panel gold">
+        <div class="panel-title"><span>MAIN VIDEO</span> — 10+ MIN PRODUCTION STEPS</div>
+        <div class="pipeline">
+          <div class="pipe-item done">
+            <div class="pipe-num">1</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Topic Selection + Angle</div>
+              <div class="pipe-desc">Claude finds NEVER-SEEN angle on your Jyotish topic</div>
+            </div>
+            <div class="pipe-time">5 min</div>
+          </div>
+          <div class="pipe-item done">
+            <div class="pipe-num">2</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Deep AI Research</div>
+              <div class="pipe-desc">Claude + Perplexity: scientific, historical, quantum links</div>
+            </div>
+            <div class="pipe-time">10 min</div>
+          </div>
+          <div class="pipe-item active">
+            <div class="pipe-num">3</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Script Writing (Sci-Fi Style)</div>
+              <div class="pipe-desc">Fast-paced, hook every 60 sec, interactive prompts</div>
+            </div>
+            <div class="pipe-time">15 min</div>
+          </div>
+          <div class="pipe-item ai">
+            <div class="pipe-num">4</div>
+            <div class="pipe-info">
+              <div class="pipe-name">AI Voiceover Generation</div>
+              <div class="pipe-desc">ElevenLabs — dramatic, cinematic AI voice</div>
+            </div>
+            <div class="pipe-time">5 min</div>
+          </div>
+          <div class="pipe-item ai">
+            <div class="pipe-num">5</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Visual Generation</div>
+              <div class="pipe-desc">Midjourney / Kling AI for cosmic Jyotish visuals</div>
+            </div>
+            <div class="pipe-time">15 min</div>
+          </div>
+          <div class="pipe-item wait">
+            <div class="pipe-num">6</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Sci-Fi Edit + VFX</div>
+              <div class="pipe-desc">CapCut AI auto-edit + motion graphics + data viz</div>
+            </div>
+            <div class="pipe-time">20 min</div>
+          </div>
+          <div class="pipe-item wait">
+            <div class="pipe-num">7</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Thumbnail + SEO Metadata</div>
+              <div class="pipe-desc">Midjourney thumbnail + Claude writes title/tags/desc</div>
+            </div>
+            <div class="pipe-time">10 min</div>
+          </div>
+          <div class="pipe-item wait">
+            <div class="pipe-num">8</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Auto Schedule Upload</div>
+              <div class="pipe-desc">TubeBuddy / VidIQ + scheduled post</div>
+            </div>
+            <div class="pipe-time">5 min</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel red" style="margin-bottom:20px">
+          <div class="panel-title"><span>SHORTS</span> — 2 DAILY (30–60 SEC)</div>
+          <div class="pipeline">
+            <div class="pipe-item done">
+              <div class="pipe-num">1</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Auto-extract best 60 sec</div>
+                <div class="pipe-desc">OpusClip AI — finds viral moments from main video</div>
+              </div>
+              <div class="pipe-time">2 min</div>
+            </div>
+            <div class="pipe-item done">
+              <div class="pipe-num">2</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Add Captions + Music</div>
+                <div class="pipe-desc">CapCut auto-captions + trending audio</div>
+              </div>
+              <div class="pipe-time">5 min</div>
+            </div>
+            <div class="pipe-item active">
+              <div class="pipe-num">3</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Reframe to 9:16 Vertical</div>
+                <div class="pipe-desc">CapCut AI auto-reframe for Shorts/Reels/TikTok</div>
+              </div>
+              <div class="pipe-time">3 min</div>
+            </div>
+            <div class="pipe-item wait">
+              <div class="pipe-num">4</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Hook Overlay + CTA</div>
+                <div class="pipe-desc">Bold text hook + subscribe CTA animation</div>
+              </div>
+              <div class="pipe-time">5 min</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>INTERACTIVE</span> ELEMENTS THAT GO VIRAL</div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-icon">🌌</div><div class="check-text"><strong>Real-time Birth Chart Calculator overlays</strong><span>Show live planetary positions during video narration</span></div></div>
+            <div class="check-item"><div class="check-icon">📊</div><div class="check-text"><strong>Animated Kundli data visualizations</strong><span>Charts that build themselves on screen like dashboards</span></div></div>
+            <div class="check-item"><div class="check-icon">🔮</div><div class="check-text"><strong>Prediction reveal format</strong><span>"Will this come true?" — pause, dramatic reveal sequence</span></div></div>
+            <div class="check-item"><div class="check-icon">⚡</div><div class="check-text"><strong>Speed-run expert format</strong><span>100 Jyotish facts in 10 minutes — fast cuts, data overlays</span></div></div>
+            <div class="check-item"><div class="check-icon">🎯</div><div class="check-text"><strong>On-screen polls & comment hooks</strong><span>"Comment YOUR sun sign for personalized reading"</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: TOOLS -->
+  <div id="tab-tools" class="tab-content">
+    <div class="sec-title">CORE AI STACK — JYOTISH360PRO</div>
+    <div class="grid-4">
+      <div class="tool-card">
+        <div class="tool-icon">🧠</div>
+        <div class="tool-name">CLAUDE AI</div>
+        <div class="tool-role">Research + Scripting + SEO</div>
+        <div class="tool-badge key">CORE BRAIN</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🎙️</div>
+        <div class="tool-name">ELEVENLABS</div>
+        <div class="tool-role">AI Voiceover (Hindi/English)</div>
+        <div class="tool-badge paid">$5/mo</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🎬</div>
+        <div class="tool-name">KLING AI</div>
+        <div class="tool-role">Text-to-Video / Cosmic Scenes</div>
+        <div class="tool-badge paid">$10/mo</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🖼️</div>
+        <div class="tool-name">MIDJOURNEY</div>
+        <div class="tool-role">Thumbnails + Visuals</div>
+        <div class="tool-badge paid">$10/mo</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">✂️</div>
+        <div class="tool-name">CAPCUT AI</div>
+        <div class="tool-role">Auto-edit + Captions + VFX</div>
+        <div class="tool-badge free">FREE</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🔁</div>
+        <div class="tool-name">OPUSCLIP</div>
+        <div class="tool-role">Auto-shorts from long video</div>
+        <div class="tool-badge free">FREE TIER</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🔍</div>
+        <div class="tool-name">PERPLEXITY</div>
+        <div class="tool-role">Real-time research + sources</div>
+        <div class="tool-badge free">FREE</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📈</div>
+        <div class="tool-name">VIDIQ / TUBEBUDDY</div>
+        <div class="tool-role">SEO + trending topics</div>
+        <div class="tool-badge free">FREE TIER</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🎵</div>
+        <div class="tool-name">SUNO AI</div>
+        <div class="tool-role">Custom Jyotish background music</div>
+        <div class="tool-badge free">FREE</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🌐</div>
+        <div class="tool-name">HEYGEN</div>
+        <div class="tool-role">AI Avatar presenter (optional)</div>
+        <div class="tool-badge paid">$29/mo</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">💫</div>
+        <div class="tool-name">RUNWAY ML</div>
+        <div class="tool-role">Advanced video effects + transitions</div>
+        <div class="tool-badge paid">$12/mo</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📱</div>
+        <div class="tool-name">CANVA AI</div>
+        <div class="tool-role">Thumbnail B-roll + end screens</div>
+        <div class="tool-badge free">FREE</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:4px">
+      <div class="panel-title"><span>TOTAL MONTHLY COST</span> — FULL AI STACK</div>
+      <div style="display:flex;align-items:baseline;gap:16px">
+        <div class="glow-num">~$60</div>
+        <div style="color:var(--dim);font-size:13px">per month for complete professional studio<br><span style="color:#00FF88;font-size:12px">▲ vs ₹2–5 Lakh/year for human crew</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: TOPICS -->
+  <div id="tab-topics" class="tab-content">
+    <div class="grid-2">
+      <div>
+        <div class="sec-title">🌟 NEVER-SEEN-ON-YOUTUBE JYOTISH TOPICS</div>
+        <div class="topic-list">
+          <div class="topic-item">
+            <div class="topic-tag unique">UNIQUE</div>
+            <div>
+              <div class="topic-text">Quantum Entanglement & Jyotish — Are Planets Quantum Connected to Your DNA?</div>
+              <div class="topic-sub">Merge modern physics with Jyotish — no one has done this visually</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag viral">VIRAL</div>
+            <div>
+              <div class="topic-text">I Analyzed 1000 Birth Charts of Billionaires — The Hidden Pattern</div>
+              <div class="topic-sub">Data-driven Jyotish — show charts, graphs, planetary commonalities</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag unique">UNIQUE</div>
+            <div>
+              <div class="topic-text">NASA's Planetary Data vs Jyotish Predictions — Shockingly Accurate</div>
+              <div class="topic-sub">Pull actual NASA ephemeris data, overlay with Jyotish charts live</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag deep">DEEP</div>
+            <div>
+              <div class="topic-text">The Forgotten Nakshatras — Ancient Tech That Predicted Civilizational Collapse</div>
+              <div class="topic-sub">Historical event matching with Nakshatra cycles — unprecedented research</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag viral">VIRAL</div>
+            <div>
+              <div class="topic-text">Your Jyotish Chart in 60 Seconds — Live Calculator Challenge</div>
+              <div class="topic-sub">Interactive: viewers type birth date in comments, you read live chart</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag unique">UNIQUE</div>
+            <div>
+              <div class="topic-text">AI Trained on 50,000 Kundlis — What Patterns Did It Find?</div>
+              <div class="topic-sub">Use your Jyotish360pro app data — show real aggregate findings</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag deep">DEEP</div>
+            <div>
+              <div class="topic-text">The Dasha That Killed Empires — Tracing Saturn Mahadasha Through History</div>
+              <div class="topic-sub">Visual timeline: Roman, Mughal, British Empire fall dates vs Saturn cycles</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag viral">VIRAL</div>
+            <div>
+              <div class="topic-text">Jyotish Predicted the 2024 Events — Here's the Proof (With Timestamps)</div>
+              <div class="topic-sub">Retrospective evidence videos perform incredibly well — very shareable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">📱 SHORTS IDEAS — DAILY HOOKS</div>
+        <div class="topic-list">
+          <div class="topic-item">
+            <div class="topic-tag viral">30 SEC</div>
+            <div>
+              <div class="topic-text">"Your Rashi this week in 30 seconds" — daily series</div>
+              <div class="topic-sub">12 signs = 12 different audience segments, all shareable</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag unique">60 SEC</div>
+            <div>
+              <div class="topic-text">One Planetary Transit — One Life Event Explained Fast</div>
+              <div class="topic-sub">Speed-run format with motion graphic planet + chart overlays</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag viral">30 SEC</div>
+            <div>
+              <div class="topic-text">Celebrity Birth Chart Revealed in 30 Sec (daily)</div>
+              <div class="topic-sub">Famous person + their chart + one shocking prediction = viral loop</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag deep">60 SEC</div>
+            <div>
+              <div class="topic-text">"What your Lagna REALLY means" — one lagna per day, 12-day series</div>
+              <div class="topic-sub">Series format = subscribers want the next one</div>
+            </div>
+          </div>
+          <div class="topic-item">
+            <div class="topic-tag unique">30 SEC</div>
+            <div>
+              <div class="topic-text">Today's Planetary Hour — Lucky time overlay on your screen</div>
+              <div class="topic-sub">Daily urgency + watch-again hook + app download CTA</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel purple" style="margin-top:20px">
+          <div class="panel-title"><span>RESEARCH PROMPT</span> FOR CLAUDE — COPY & USE</div>
+          <div class="prompt-box">
+            <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+            <span class="hl-cyan">You are a Jyotish research expert.</span> Topic: <span class="hl-gold">[YOUR TOPIC]</span><br><br>
+            Find <span class="hl-green">3 angles NEVER covered on YouTube</span>:<br>
+            1. A <span class="hl-purple">quantum physics or science connection</span><br>
+            2. A <span class="hl-purple">historical pattern with data/dates</span><br>
+            3. A <span class="hl-purple">prediction framework viewers can apply TODAY</span><br><br>
+            Make it <span class="hl-gold">sci-fi style, fast-paced, data-driven</span>.<br>
+            Include shocking statistics and never-heard facts.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: PROMPTS -->
+  <div id="tab-prompts" class="tab-content">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><span>SCRIPT</span> GENERATION PROMPT</div>
+        <div class="prompt-box" style="margin-bottom:0">
+          <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+          <span class="hl-cyan">Write a 10-minute YouTube script</span> for Jyotish360pro channel.<br><br>
+          Topic: <span class="hl-gold">[INSERT TOPIC]</span><br>
+          Style: <span class="hl-purple">Sci-fi expert, fast-paced, cinematic</span><br><br>
+          Structure:<br>
+          - <span class="hl-green">Hook (0–30 sec):</span> shocking fact or bold claim<br>
+          - <span class="hl-green">Promise (30–60 sec):</span> what they'll learn<br>
+          - <span class="hl-green">Content blocks:</span> each 60–90 sec with data overlay cue<br>
+          - <span class="hl-green">Interactive moment:</span> "Comment your [X]" mid-video<br>
+          - <span class="hl-green">CTA:</span> Jyotish360pro app + subscribe<br><br>
+          Add <span class="hl-gold">[VISUAL CUE]</span> tags for editor.<br>
+          Speed: Fast. No filler. Every line must earn its place.
+        </div>
+      </div>
+      <div class="panel gold">
+        <div class="panel-title"><span>THUMBNAIL</span> MIDJOURNEY PROMPT</div>
+        <div class="prompt-box" style="margin-bottom:0">
+          <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+          <span class="hl-cyan">Jyotish astrology YouTube thumbnail,</span><br>
+          <span class="hl-gold">sci-fi cosmic aesthetic,</span> deep space background,<br>
+          glowing Sanskrit symbols, <span class="hl-purple">planetary orbits as neon rings,</span><br>
+          dramatic lighting, dark blue + gold color scheme,<br>
+          <span class="hl-green">high contrast, face of shocked expert,</span><br>
+          bold text overlay space reserved at bottom,<br>
+          --ar 16:9 --style raw --v 6.1 --q 2
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>SEO</span> METADATA PROMPT</div>
+        <div class="prompt-box" style="margin-bottom:0">
+          <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+          <span class="hl-cyan">For this Jyotish video about [TOPIC]:</span><br><br>
+          Write: <span class="hl-gold">5 title options</span> (curiosity gap style)<br>
+          Write: <span class="hl-purple">Description</span> (first 3 lines = hook, rest = keywords)<br>
+          Write: <span class="hl-green">30 tags</span> (mix Hindi + English Jyotish terms)<br>
+          Write: <span class="hl-gold">3 pinned comment options</span> to boost engagement<br><br>
+          Optimize for: <span class="hl-cyan">fast growth, India + diaspora audience,</span><br>
+          Jyotish360pro app downloads.
+        </div>
+      </div>
+      <div class="panel purple">
+        <div class="panel-title"><span>VOICEOVER</span> DIRECTION PROMPT</div>
+        <div class="prompt-box" style="margin-bottom:0">
+          <button class="copy-btn" onclick="copyPrompt(this)">COPY</button>
+          <span class="hl-cyan">ElevenLabs voice settings for Jyotish360pro:</span><br><br>
+          Voice: <span class="hl-gold">Deep, authoritative, slightly dramatic</span><br>
+          Stability: <span class="hl-green">0.4</span> (adds variation = more engaging)<br>
+          Clarity: <span class="hl-green">0.8</span><br>
+          Style: <span class="hl-purple">0.6</span> (expressive for key moments)<br><br>
+          Add <span class="hl-gold">[PAUSE]</span> tags before reveals<br>
+          Add <span class="hl-cyan">[INTENSE]</span> tags on hook sentences<br>
+          Script pace: <span class="hl-green">~140 words/min</span> = cinematic speed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SCHEDULE -->
+  <div id="tab-schedule" class="tab-content">
+    <div class="grid-2">
+      <div class="panel gold">
+        <div class="panel-title"><span>DAILY</span> 2-HOUR PRODUCTION SCHEDULE</div>
+        <div class="schedule">
+          <div class="sched-row highlight">
+            <div class="sched-time">06:00</div>
+            <div class="sched-task">Topic + Research (Claude + Perplexity)<span>Pick topic, run AI research, find unique angle</span></div>
+            <div class="sched-dur">30 MIN</div>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">06:30</div>
+            <div class="sched-task">Script Generation (Claude AI)<span>Full 10-min script with visual cues</span></div>
+            <div class="sched-dur">15 MIN</div>
+          </div>
+          <div class="sched-row highlight">
+            <div class="sched-time">06:45</div>
+            <div class="sched-task">Voiceover (ElevenLabs)<span>Generate + review AI voice narration</span></div>
+            <div class="sched-dur">15 MIN</div>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">07:00</div>
+            <div class="sched-task">Visual Generation (Midjourney + Kling)<span>Generate all images + short AI video clips</span></div>
+            <div class="sched-dur">20 MIN</div>
+          </div>
+          <div class="sched-row highlight">
+            <div class="sched-time">07:20</div>
+            <div class="sched-task">Edit (CapCut AI auto-edit)<span>Assemble, add captions, VFX, music</span></div>
+            <div class="sched-dur">25 MIN</div>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">07:45</div>
+            <div class="sched-task">Shorts (OpusClip + CapCut)<span>2 shorts auto-extracted + formatted</span></div>
+            <div class="sched-dur">10 MIN</div>
+          </div>
+          <div class="sched-row highlight">
+            <div class="sched-time">07:55</div>
+            <div class="sched-task">Thumbnail + Upload Schedule<span>Midjourney thumb + SEO metadata + schedule</span></div>
+            <div class="sched-dur">5 MIN</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-title"><span>UPLOAD</span> TIMING STRATEGY</div>
+          <div class="schedule">
+            <div class="sched-row highlight">
+              <div class="sched-time">6:00 PM</div>
+              <div class="sched-task">Main Video Upload<span>Peak India time — max views in first hour</span></div>
+              <div class="sched-dur">DAILY</div>
+            </div>
+            <div class="sched-row">
+              <div class="sched-time">8:00 AM</div>
+              <div class="sched-task">Short #1<span>Morning ritual crowd — daily horoscope watchers</span></div>
+              <div class="sched-dur">DAILY</div>
+            </div>
+            <div class="sched-row">
+              <div class="sched-time">12:00 PM</div>
+              <div class="sched-task">Short #2<span>Lunch break scrollers — maximum reach window</span></div>
+              <div class="sched-dur">DAILY</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel purple">
+          <div class="panel-title"><span>30-DAY</span> GROWTH PROJECTIONS (WITH CONSISTENCY)</div>
+          <div style="margin-top:8px">
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-label"><span>Week 1 (90 videos)</span><span>Foundation</span></div>
+              <div class="metric-bar-track"><div class="metric-bar-fill" style="width:20%;background:linear-gradient(90deg,#7B2FFF,#BB88FF)"></div></div>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-label"><span>Week 2 (180+ videos)</span><span>Algorithm picks up</span></div>
+              <div class="metric-bar-track"><div class="metric-bar-fill" style="width:45%;background:linear-gradient(90deg,#7B2FFF,var(--cyan))"></div></div>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-label"><span>Week 3 (270+ videos)</span><span>Viral loop begins</span></div>
+              <div class="metric-bar-track"><div class="metric-bar-fill" style="width:65%;background:linear-gradient(90deg,var(--cyan),var(--gold))"></div></div>
+            </div>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-label"><span>Month 1 (90+ videos total)</span><span>Rapid subscriber growth</span></div>
+              <div class="metric-bar-track"><div class="metric-bar-fill" style="width:85%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--dim);font-family:'Share Tech Mono'">
+            ⚡ KEY: Consistency + Unique angles + Interactive hooks = exponential growth
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyPrompt(btn) {
+  const box = btn.parentElement;
+  const text = box.innerText.replace('COPY\n','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIED!';
+    setTimeout(() => btn.textContent = 'COPY', 2000);
+  });
+}
+
+// Animate bars on load
+window.addEventListener('load', () => {
+  const fills = document.querySelectorAll('.metric-bar-fill');
+  fills.forEach(f => {
+    const w = f.style.width;
+    f.style.width = '0';
+    setTimeout(() => f.style.width = w, 300);
+  });
+});
+</script>
+</body>
+</html>
